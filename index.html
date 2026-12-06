@@ -393,15 +393,17 @@ async function loadCloud(){
 }
 async function boot(){
  const lu=readOld('gym_last_user');
- if(!sb){if(lu){ui.offUser=true;await enterUser(lu);return}guest=true;startApp();return}
+ if(!sb){if(lu&&!notGym(lu)){ui.offUser=true;await enterUser(lu);return}guest=true;startApp();return}
  let session=null,err=null;try{const r=await sb.auth.getSession();session=r.data.session;err=r.error}catch(e){err=e}
- if(session)await enterUser(session.user);
- else if(lu&&(err||!navigator.onLine)){ui.offUser=true;await enterUser(lu)}
+ if(session&&notGym(session.user)){await sb.auth.signOut({scope:'local'}).catch(()=>{});dropSession()}
+ else if(session)await enterUser(session.user);
+ else if(lu&&!notGym(lu)&&(err||!navigator.onLine)){ui.offUser=true;await enterUser(lu)}
  else if(localStorage.getItem('gym_mode')==='guest'){guest=true;startApp()}
  else showAuth();
  sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev==='PASSWORD_RECOVERY')setTimeout(showNewPass,300);
   if(ev==='SIGNED_OUT'&&navigator.onLine){try{localStorage.removeItem('gym_last_user')}catch(e){}user=null;PROF=null;BW=[];S.active=null;ui.offUser=false;showAuth()}
+  if(ev==='SIGNED_IN'&&ses&&notGym(ses.user)){sb.auth.signOut({scope:'local'}).catch(()=>{});return}
   if(ev==='SIGNED_IN'&&ses&&(!user||user.id!==ses.user.id))enterUser(ses.user);
  });
 }
@@ -411,6 +413,9 @@ async function goOnline(){if(!user||!sb)return;
 window.addEventListener('online',()=>setTimeout(goOnline,800));
 window.addEventListener('offline',()=>{if(user)setSync('off','offline');if(S.active)toast('Brak internetu – trening zapisuje się w telefonie')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveLocal();if(cw.t)flushCfg()}else if(user&&navigator.onLine&&(ui.offUser||$('#sync.off')))goOnline()});
+// Domek (kamil787pl.github.io/domek) uses the same Supabase project; its @domek.local accounts are not gym users
+const notGym=u=>/@domek\.local$/i.test(u&&u.email||'');
+function dropSession(){try{for(const k of Object.keys(localStorage))if(/^sb-.*-auth-token/.test(k))localStorage.removeItem(k);localStorage.removeItem('gym_last_user')}catch(e){}user=null;PROF=null;BW=[];S.active=null;ui.offUser=false;showAuth()}
 async function enterUser(u){
  user=u;guest=false;try{localStorage.removeItem('gym_mode');localStorage.setItem('gym_last_user',JSON.stringify({id:u.id,email:u.email||''}))}catch(e){}
  const had=localStorage.getItem(lsC())!=null||localStorage.getItem(lsKey())!=null;loadLocal();
@@ -1052,7 +1057,7 @@ const ACT={
   const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});msg.className='amsg '+(error?'err':'ok');msg.textContent=error?authErr(error):'Wysłaliśmy link do zmiany hasła na '+em+'.'},
  pwChange:()=>showNewPass(),
  pwSave:async()=>{const p=$('#np').value;if(p.length<6){toast('Hasło musi mieć min. 6 znaków');return}const{error}=await sb.auth.updateUser({password:p});closeModal();toast(error?authErr(error):'Hasło zmienione')},
- logout:()=>{if(!navigator.onLine){toast('Wylogowanie wymaga internetu');return}ask('Wylogować się?','Dane zostaną na Twoim koncie.','Wyloguj',async()=>{await flushCfg();await sb.auth.signOut()})},
+ logout:()=>{if(!navigator.onLine){toast('Wylogowanie wymaga internetu');return}ask('Wylogować się?','Dane zostaną na Twoim koncie.','Wyloguj',async()=>{await flushCfg();const r=await sb.auth.signOut({scope:'local'}).catch(e=>({error:e}));if(r.error||user)dropSession()})},
  pEmoji:d=>{ui.prof.avatar_emoji=d.v;render()},
  pColor:d=>{ui.prof.avatar_color=d.v;render()},
  pSex:d=>{ui.prof.sex=d.v;render()},
