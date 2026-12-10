@@ -1083,7 +1083,8 @@ const exAnim=ex=>ex&&(ex.anim||DEFANIM[ex.id])||null;
 function ik(S,H,eb){const a=SEG.ua,b=SEG.fa;let dx=H[0]-S[0],dy=H[1]-S[1],d=Math.hypot(dx,dy);if(d<1e-6){dx=0;dy=1;d=1e-6}
  const dd=Math.min(a+b-.01,Math.max(Math.abs(a-b)+.01,d)),h=[S[0]+dx/d*dd,S[1]+dy/d*dd];
  const base=Math.atan2(dy,dx),off=Math.acos((a*a+dd*dd-b*b)/(2*a*dd)),e1=[S[0]+a*Math.cos(base+off),S[1]+a*Math.sin(base+off)],e2=[S[0]+a*Math.cos(base-off),S[1]+a*Math.sin(base-off)];
- const el=eb==='high'?(e1[1]<e2[1]?e1:e2):eb==='back'?(e1[0]<e2[0]?e1:e2):(e1[1]>e2[1]?e1:e2);return[el,h]}
+ // domyślnie łokieć zgina się zawsze w anatomiczną stronę (bez przeskoków); 'low' tylko dla gryfu na plecach w przysiadzie
+ const cr=e=>(e[0]-S[0])*(h[1]-e[1])-(e[1]-S[1])*(h[0]-e[0]),el=eb==='low'?(e1[1]>e2[1]?e1:e2):(cr(e1)<=cr(e2)?e1:e2);return[el,h]}
 const lerp=(p,q,u)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];
 function techJoints(T,P,u){const r=T.root,at=T.at;let ank,kn,hip,sh,el,hd;
  if(r==='hand'){hd=at;sh=[at[0]+P.sx,at[1]+P.sy];hip=pSub(sh,P.t,SEG.torso);kn=pAdd(hip,P.th,SEG.thigh);ank=pAdd(kn,P.sh,SEG.shin);el=ik(sh,hd,T.eb)[0]}
@@ -1092,6 +1093,8 @@ function techJoints(T,P,u){const r=T.root,at=T.at;let ank,kn,hip,sh,el,hd;
   if(T.solve){const tg=at[0]+5;let lo=-25,hi=85;for(let i=0;i<26;i++){const m=(lo+hi)/2;if(T.solve(pAdd(hip,m,SEG.torso),m)<tg)lo=m;else hi=m}P.t=(lo+hi)/2}
   sh=pAdd(hip,P.t,SEG.torso);
   if(T.hand)[el,hd]=ik(sh,T.hand({hip,sh,kn,ank},P,u),T.eb);else{el=pAdd(sh,P.ua,SEG.ua);hd=pAdd(el,P.fa,SEG.fa)}}
+ // przedramię pionowo pod gryfem/drążkiem (ramię w rzucie z boku skrócone, bo odwiedzione); gdy się nie da – zostaje ik
+ if(T.fv){const e=[hd[0],hd[1]+T.fv*SEG.fa];if(Math.hypot(e[0]-sh[0],e[1]-sh[1])<=SEG.ua)el=e}
  const J={ank,kn,hip,sh,el,hd,head:pAdd(sh,P.t,15),toe:r==='ankle'?[ank[0]+12,ank[1]]:pAdd(ank,P.sh-90,11)};J.bar=T.barPt?T.barPt(J,P):hd;return J}
 const HLM={squat:['quads','glutes'],deadlift:['hams','glutes','erectors'],bench:['chest','triceps','delts'],incline:['chest','delts','triceps'],ohp:['delts','triceps'],row:['lats','biceps','delts'],curl:['biceps','forearms'],pulldown:['lats','biceps'],legext:['quads'],pullup:['lats','biceps'],dips:['triceps','chest'],plank:['abs','glutes']};
 Object.keys(TECH).forEach(k=>TECH[k].hl=HLM[k]||[]);
@@ -1112,7 +1115,7 @@ function techSVG(T,u,ex){const P={};for(const k in T.A)P[k]=T.A[k]+(T.B[k]-T.A[k
  const metal='#8b939d',pad='#2c323c';
  const PR={
   barBack:()=>plate(J.bar),
-  bar:()=>ex&&ex.type==='dumbbell'?hex(J.hd):plate(J.hd),
+  bar:()=>ex&&ex.type==='dumbbell'?hex(J.bar):plate(J.bar),
   db:()=>hex(J.hd),
   benchFlat:()=>`<rect x="${T.at[0]-62}" y="${T.at[1]+7}" width="100" height="10" rx="4" fill="${pad}"/>${L([T.at[0]-52,T.at[1]+17],[T.at[0]-52,T.G+2],3,metal)}${L([T.at[0]+28,T.at[1]+17],[T.at[0]+28,T.G+2],3,metal)}`,
   benchIncline:()=>{const b0=[T.at[0]-5,T.at[1]+10];return L(b0,pAdd(b0,-50,68),11,pad)+`<rect x="${T.at[0]-12}" y="${T.at[1]+7}" width="38" height="10" rx="4" fill="${pad}"/>`+L([T.at[0]+2,T.at[1]+17],[T.at[0]+2,T.G+2],3,metal)+L([T.at[0]-30,T.at[1]-6],[T.at[0]-30,T.G+2],3,metal)},
@@ -1170,15 +1173,15 @@ Object.keys(TECH).forEach(k=>Object.assign(TECH[k],FOCUS[k]||{}));
 // ruch: kąty nóg/tułowia interpolowane, ręce prowadzone po torze (ik), tułów korygowany pod tor gryfu
 const KIN={
  squat:{A:{th:180,sh:180,t:0},B:{th:92,sh:211,t:30},solve:(s,m)=>pAdd(s,m-90,7)[0],barPt:(J,P)=>pAdd(J.sh,P.t-90,7),hand:(J,P)=>pAdd(J.sh,P.t-90,7),eb:'low'},
- deadlift:{A:{th:100,sh:200,t:40},B:{th:180,sh:180,t:0},solve:s=>s[0],hand:J=>[J.sh[0],J.sh[1]+80],eb:'low'},
- ohp:{A:{t:-3,th:180,sh:180},B:{t:0,th:180,sh:180},hand:(J,P,u)=>[117,J.sh[1]-4-60*u],eb:'low'},
- bench:{A:{t:-90,th:120,sh:175},B:{t:-90,th:120,sh:175},hand:(J,P,u)=>lerp([J.sh[0]+2,J.sh[1]-64],[J.sh[0]+14,J.sh[1]-12],u),eb:'low'},
- incline:{A:{t:-50,th:95,sh:178},B:{t:-50,th:95,sh:178},hand:(J,P,u)=>lerp([J.sh[0]+4,J.sh[1]-63],[J.sh[0]+10,J.sh[1]-8],u),eb:'low'},
- row:{A:{t:70,th:135,sh:195},B:{t:67,th:135,sh:195},hand:(J,P,u)=>lerp([J.sh[0]+1,J.sh[1]+64],pAdd(pAdd(J.hip,P.t,18),P.t+90,12),u),eb:'high'},
- pulldown:{A:{t:-12,th:90,sh:180},B:{t:-16,th:90,sh:180},px:113,hand:(J,P,u)=>lerp([113,J.sh[1]-62],pAdd(pAdd(J.hip,P.t,46),P.t+90,13),u),eb:'low'},
- legext:{A:{t:-8,th:90,sh:180},B:{t:-8,th:90,sh:98},hand:J=>[J.hip[0]+10,J.hip[1]+14],eb:'low'},
- pullup:{A:{sx:-2,sy:64,t:0,th:178,sh:192},B:{sx:-9,sy:8,t:-8,th:175,sh:195},eb:'low'},
- dips:{A:{sx:2,sy:-64,t:8,th:178,sh:212},B:{sx:17,sy:-28,t:28,th:170,sh:215},eb:'back'},
+ deadlift:{A:{th:105,sh:195,t:40},B:{th:180,sh:180,t:0},solve:s=>s[0],hand:J=>[J.sh[0],J.sh[1]+80],barPt:J=>[J.hd[0],J.hd[1]+5],eb:'flex'},
+ ohp:{A:{t:-3,th:180,sh:180},B:{t:0,th:180,sh:180},hand:(J,P,u)=>[117,J.sh[1]-4-60*u],eb:'flex',fv:1},
+ bench:{A:{t:-90,th:120,sh:175},B:{t:-90,th:120,sh:175},hand:(J,P,u)=>lerp([J.sh[0]+2,J.sh[1]-64],[J.sh[0]+14,J.sh[1]-12],u),eb:'flex',fv:1},
+ incline:{A:{t:-50,th:95,sh:178},B:{t:-50,th:95,sh:178},hand:(J,P,u)=>lerp([J.sh[0]+4,J.sh[1]-63],[J.sh[0]+10,J.sh[1]-8],u),eb:'flex',fv:1},
+ row:{A:{t:70,th:135,sh:195},B:{t:67,th:135,sh:195},hand:(J,P,u)=>lerp([J.sh[0]+1,J.sh[1]+64],pAdd(pAdd(J.hip,P.t,18),P.t+90,12),u),eb:'flex'},
+ pulldown:{A:{t:-12,th:90,sh:180},B:{t:-16,th:90,sh:180},px:113,hand:(J,P,u)=>lerp([113,J.sh[1]-62],pAdd(pAdd(J.hip,P.t,46),P.t+90,13),u),eb:'flex',fv:1},
+ legext:{A:{t:-8,th:90,sh:180},B:{t:-8,th:90,sh:98},hand:J=>[J.hip[0]+12,J.hip[1]+6],eb:'flex'},
+ pullup:{A:{sx:-2,sy:64,t:0,th:178,sh:192},B:{sx:-9,sy:8,t:-8,th:175,sh:195},eb:'flex',fv:1},
+ dips:{A:{sx:2,sy:-64,t:8,th:178,sh:212},B:{sx:17,sy:-28,t:28,th:170,sh:215},eb:'flex',fv:-1},
  plank:{at:[100,173]}};
 Object.keys(KIN).forEach(k=>Object.assign(TECH[k],KIN[k]));
 
