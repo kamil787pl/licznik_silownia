@@ -261,6 +261,10 @@ body.acting.resting main{padding-bottom:calc(var(--abh,150px) + var(--navh,62px)
 .iabox{max-width:420px;margin:0 auto;text-align:center}.iabox .logo{width:76px;height:76px;margin:10px auto 6px;border-radius:20px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--acc)}.iabox .logo svg{width:52px;height:36px}
 .iabtn{display:block;text-decoration:none;margin-top:18px;text-align:center}.iahelp{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mut);text-align:left;line-height:1.5}.iahelp b{color:var(--txt)}
 .instb{display:flex;align-items:center;gap:10px;background:linear-gradient(140deg,#232912,#181b22);border:1px solid #3c4a12;border-radius:14px;padding:12px;margin:0 0 12px}.instb b{font-size:15px}.instb .primary{padding:9px 14px;flex:none}.shr{display:inline-block;border:1.5px solid var(--acc);border-radius:5px;padding:0 4px;font-size:12px;color:var(--acc)}
+.techbtn{margin-left:auto;align-self:flex-start;flex:none;padding:6px 10px;border-radius:10px;border:1px solid #3c4a12;background:#1c2112;color:var(--acc);font-weight:700;font-size:13px}.techbtn.sm{padding:4px 9px;margin-right:6px}
+.techstage{background:radial-gradient(circle at 50% 35%,#1e2430,#12151b 70%);border:1px solid var(--line);border-radius:16px;padding:8px 8px 10px;margin:12px 0 4px}.techsvg{width:100%;max-height:300px;display:block}
+.techctl{display:flex;align-items:center;gap:6px;margin-top:4px}.techleg{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.techleg i{width:14px;height:6px;border-radius:3px;background:var(--acc);display:inline-block}
+.tlist{margin:4px 0 0;padding-left:22px;font-size:14px;line-height:1.5}.tlist li{margin:4px 0}.tlist.ok li::marker{content:'✓  ';color:var(--acc)}.tlist.bad li::marker{content:'✕  ';color:var(--red)}
 .inline{width:90px}
 textarea{min-height:90px;font-size:12px}
 </style>
@@ -673,7 +677,7 @@ function vTrain(){
   const run=!!(ui.sw&&ui.sw.on),W=work(e.sets),wIdx=W.indexOf(st)+1,[ga,gb]=grpOf(A,A.sel.e);
   h+=`<div class="card excard ${sl>0?'slideL':sl<0?'slideR':''}"><div class="exnav"><button data-act="exNav" data-v="-1" ${A.sel.e>0?'':'disabled'}>‹ wstecz</button><span class="muted">${A.sel.e+1} / ${A.entries.length} · przesuń ⇆</span><button data-act="exNav" data-v="1" ${A.sel.e<A.entries.length-1?'':'disabled'}>dalej ›</button></div>`;
   if(gb>ga)h+=`<div class="sstag">🔗 Superseria: ${A.entries.slice(ga,gb+1).map((x,k)=>`<b class="${ga+k===A.sel.e?'cur':''}">${esc(exName(x.exId))}</b>`).join(' + ')}</div>`;
-  h+=`<div class="row"><div class="icon">${IC[ex.type]}</div><div class="grow"><h3>${esc(ex.name)}</h3><div class="muted small">${st.warm?'🔥 Seria rozgrzewkowa':'Seria '+wIdx+' z '+W.length} · cel ${T?secTxt(e.target.reps):e.target.reps+' powt.'}</div>${ex.note?`<div class="small" style="color:var(--acc2)">📝 ${esc(ex.note)}</div>`:''}</div></div>`;
+  h+=`<div class="row"><div class="icon">${IC[ex.type]}</div><div class="grow"><h3>${esc(ex.name)}</h3><div class="muted small">${st.warm?'🔥 Seria rozgrzewkowa':'Seria '+wIdx+' z '+W.length} · cel ${T?secTxt(e.target.reps):e.target.reps+' powt.'}</div>${ex.note?`<div class="small" style="color:var(--acc2)">📝 ${esc(ex.note)}</div>`:''}</div><button class="techbtn" data-act="tech" data-id="${ex.id}">ⓘ Technika</button></div>`;
   if(!T){
    h+=`<button class="loadbox" data-act="editLoad">${loadVisual(ex,st.cfg,false)}${plateChips(ex,st.cfg)}<div class="kg">${ex.type==='bodyweight'&&!st.kg?'BW':fmt(st.kg)}<small>${ex.type==='bodyweight'?(st.kg?'kg + BW':''):'kg'}${ex.type==='dumbbell'?' / hantel':''}</small></div><div class="hint">✎ stuknij, aby zmienić obciążenie</div></button>`;
    const sg=st.done||st.warm?null:suggestion(e,A);
@@ -879,6 +883,7 @@ function exForm(x){
   h+=`<div class="lbl">Partia mięśniowa</div><div class="chips wrap">${MUSCLES.map(m=>`<button class="chip ${x.muscle===m?'on':''}" data-act="exMuscle" data-v="${m}">${m}</button>`).join('')}</div>`;
   if(x.type==='barbell'||(x.type==='dumbbell'&&x.mode==='plates'))h+=`<div class="lbl">${x.type==='barbell'?'Domyślny gryf':'Rączka hantla'}</div><div class="chips wrap">${S.bars.map(b=>`<button class="chip ${x.barId===b.id?'on':''}" data-act="exBar" data-id="${b.id}">${esc(b.name)} · ${fmt(b.kg)} kg</button>`).join('')}</div>`;
   if(x.type==='dumbbell')h+=`<div class="lbl">Rodzaj hantli</div><div class="chips wrap"><button class="chip ${x.mode!=='plates'?'on':''}" data-act="exMode" data-v="fixed">Hantle stałe</button><button class="chip ${x.mode==='plates'?'on':''}" data-act="exMode" data-v="plates">Rączka + talerze</button></div>`;
+  {const cur=x.anim||'';h+=`<div class="lbl">Wzorzec ruchu (animacja techniki)</div><div class="chips wrap"><button class="chip ${!cur?'on':''}" data-act="exAnimSet" data-v="">${DEFANIM[x.id]?'Domyślny':'Brak'}</button>${Object.keys(TECH).map(k=>`<button class="chip ${cur===k?'on':''}" data-act="exAnimSet" data-v="${k}">${TECH[k].n}</button>`).join('')}</div>${exAnim(x)&&!ui.exModal?`<button class="link small" style="margin-top:8px" data-act="exAnimPrev">▶ Podgląd animacji</button>`:''}`}
   if(x.type==='machine')h+=`<div class="lbl">Stos maszyny</div><div class="row"><span class="small muted">Waga płytki</span><div class="chips">${[1,2.5,4.5,5,7,10].map(s=>`<button class="chip ${x.step===s?'on':''}" data-act="exStep" data-v="${s}">${fmt(s)} kg</button>`).join('')}</div></div><div class="row" style="margin-top:8px"><span class="small muted">Maksimum stosu (kg)</span><input class="inline" data-in="exMax" inputmode="decimal" value="${fmt(x.max||100)}"></div>`;
  h+=`<div class="lbl">Notatka (opcjonalnie)</div><input data-in="exNote" maxlength="120" value="${esc(x.note||'')}" placeholder="np. ustawienie siedziska: 4, chwyt szeroki">`;
  return h;
@@ -891,7 +896,7 @@ function vEx(){
  }
  let h=`<div class="hero"><h2>Ćwiczenia</h2><div class="muted">Twoja biblioteka. Rodzaj obciążenia decyduje, jak wybierasz ciężar.</div></div><button class="primary wide big" style="margin-bottom:6px" data-act="exNew">+ Dodaj własne ćwiczenie</button>`;
  Object.keys(TYPES).forEach(t=>{const l=S.exercises.filter(e=>e.type===t);if(!l.length)return;
-  h+=`<div class="lbl">${TYPES[t]}</div><div class="card" style="padding:4px 14px">${l.map(e=>`<div class="item" data-act="exEdit" data-id="${e.id}" style="cursor:pointer"><div class="icon">${IC[e.type]}</div><div class="grow"><b>${esc(e.name)}</b>${e.custom?' <span class="tag">własne</span>':''}<div class="small muted">${esc(e.muscle||'')}${e.type==='machine'?' · stos '+fmt(e.step)+' kg':''}${e.type==='dumbbell'?(e.mode==='plates'?' · rączka + talerze':' · hantle stałe'):''}</div></div><span class="muted">›</span></div>`).join('')}</div>`});
+  h+=`<div class="lbl">${TYPES[t]}</div><div class="card" style="padding:4px 14px">${l.map(e=>`<div class="item" data-act="exEdit" data-id="${e.id}" style="cursor:pointer"><div class="icon">${IC[e.type]}</div><div class="grow"><b>${esc(e.name)}</b>${e.custom?' <span class="tag">własne</span>':''}<div class="small muted">${esc(e.muscle||'')}${e.type==='machine'?' · stos '+fmt(e.step)+' kg':''}${e.type==='dumbbell'?(e.mode==='plates'?' · rączka + talerze':' · hantle stałe'):''}</div></div><button class="techbtn sm" data-act="tech" data-id="${e.id}" aria-label="Technika">ⓘ</button><span class="muted">›</span></div>`).join('')}</div>`});
  return h+`<button class="ghost wide" data-act="exNew">+ Dodaj własne ćwiczenie</button>`;
 }
 
@@ -1001,6 +1006,124 @@ function vProfile(){
  <div class="card"><b>Konto</b><div class="row" style="margin-top:10px"><button class="btn" data-act="pwChange">Zmień hasło</button><span class="grow"></span><button class="btn danger" data-act="logout">Wyloguj się</button></div></div>`;
  return h;
 }
+/* ---------- technika ćwiczeń: animacja postaci + opis ---------- */
+// Kąty segmentów w stopniach od pionu w górę, zgodnie z ruchem wskazówek (postać patrzy w prawo).
+// torso: biodro→bark, th: biodro→kolano, sh: kolano→kostka, ua: bark→łokieć, fa: łokieć→dłoń.
+const SEG={torso:50,thigh:44,shin:42,ua:30,fa:27};
+const dv=a=>{const r=a*Math.PI/180;return[Math.sin(r),-Math.cos(r)]};
+const pAdd=(p,a,L)=>{const d=dv(a);return[p[0]+d[0]*L,p[1]+d[1]*L]},pSub=(p,a,L)=>{const d=dv(a);return[p[0]-d[0]*L,p[1]-d[1]*L]};
+const TECH={
+ squat:{n:'Przysiad',root:'ankle',at:[112,196],G:196,front:['barBack'],hl:['thigh','torso'],A:{t:0,th:180,sh:180,ua:200,fa:340},B:{t:42,th:100,sh:208,ua:205,fa:345},
+  mus:'Czworogłowe ud, pośladki, przywodziciele. Stabilizują: prostowniki grzbietu i brzuch.',
+  steps:['Gryf na górnej części mięśni czworobocznych, stopy na szerokość barków, palce lekko na zewnątrz.','Weź wdech, napnij brzuch i zacznij ruch jednocześnie z bioder i kolan.','Schodź, aż biodra znajdą się co najmniej na wysokości kolan – plecy proste, ciężar na środku stopy.','Wstań, „odpychając podłogę” stopami; kolana w linii palców.'],
+  tips:['Kolana mogą wyjść przed palce – ważne, żeby nie uciekały do środka.','Pięty cały czas na podłodze.','Szyja neutralnie, wzrok przed siebie lub lekko w dół.'],
+  errs:['Zaokrąglanie dolnego odcinka pleców na dole ruchu.','Schodzenie kolan do środka.','Odrywanie pięt i przenoszenie ciężaru na palce.']},
+ deadlift:{n:'Martwy ciąg',root:'ankle',at:[112,196],G:196,front:['bar'],hl:['thigh','torso'],A:{t:62,th:125,sh:200,ua:185,fa:180},B:{t:-3,th:180,sh:180,ua:180,fa:180},
+  mus:'Pośladki, dwugłowe ud, prostowniki grzbietu, czworoboczny. Chwyt: przedramiona.',
+  steps:['Stopy na szerokość bioder, gryf nad środkiem stopy, blisko piszczeli.','Chwyć gryf tuż na zewnątrz kolan, ugnij kolana do kontaktu piszczeli z gryfem i wyprostuj plecy.','Wdech, napnij brzuch i plecy, „odepchnij podłogę” – gryf sunie blisko nóg.','Na górze wyprostuj biodra bez odchylania się; opuszczaj tą samą drogą.'],
+  tips:['Na starcie barki nad gryfem lub lekko przed nim.','Ręce proste jak haki – nie ciągniesz rękami.','„Schowaj pachy”, żeby gryf nie odjeżdżał od nóg.'],
+  errs:['Okrągłe plecy.','Gryf daleko od nóg.','Przeprost w lędźwiach na górze.']},
+ bench:{n:'Wyciskanie leżąc',root:'hip',at:[140,138],G:202,back:['benchFlat'],front:['bar'],hl:['ua','torso'],A:{t:-90,th:120,sh:175,ua:0,fa:0},B:{t:-90,th:120,sh:175,ua:165,fa:0},
+  mus:'Klatka piersiowa, triceps, przednie aktony barków.',
+  steps:['Połóż się tak, by oczy były pod gryfem; stopy pewnie na podłodze.','Ściągnij łopatki i lekko wygnij plecy; chwyt nieco szerszy niż barki.','Opuszczaj gryf kontrolowanie do dolnej części klatki.','Wypchnij gryf w górę do pełnego wyprostu rąk.'],
+  tips:['Łokcie ok. 45–70° od tułowia, nie prostopadle.','Nadgarstki proste, nad łokciami.','Przy ciężkich seriach poproś o asekurację.'],
+  errs:['Odbijanie gryfu od klatki.','Odrywanie pośladków od ławki.','Łokcie rozstawione pod kątem 90°.']},
+ incline:{n:'Wyciskanie na skosie',root:'hip',at:[138,150],G:202,back:['benchIncline'],front:['db'],hl:['ua','torso'],A:{t:-50,th:95,sh:178,ua:12,fa:6},B:{t:-50,th:95,sh:178,ua:160,fa:10},
+  mus:'Górna część klatki, przednie aktony barków, triceps.',
+  steps:['Ustaw ławkę pod kątem 30–45°.','Hantle na wysokości barków, łopatki ściągnięte, stopy na podłodze.','Wypchnij hantle w górę, zbliżając je nad klatką.','Opuszczaj powoli do boków klatki.'],
+  tips:['Kontroluj ruch w dół – ok. 2 sekundy.','Nadgarstki proste nad łokciami.'],
+  errs:['Za stromo ustawiona ławka (pracują głównie barki).','Uderzanie hantlami o siebie na górze.','Odrywanie łopatek od ławki.']},
+ ohp:{n:'Wyciskanie nad głowę',root:'ankle',at:[112,200],G:200,front:['bar'],hl:['ua'],A:{t:0,th:180,sh:180,ua:155,fa:345},B:{t:-3,th:180,sh:180,ua:4,fa:0},
+  mus:'Barki, triceps, górna część klatki. Stabilizuje: brzuch.',
+  steps:['Gryf na przednich barkach, chwyt nieco szerszy niż barki.','Napnij pośladki i brzuch, żebra w dół.','Wypchnij gryf pionowo – głowa cofa się, by go przepuścić, potem wraca pod gryf.','Na górze gryf nad środkiem stopy, łokcie wyprostowane.'],
+  tips:['Gryf porusza się w linii prostej.','Nie odchylaj się do tyłu.'],
+  errs:['Przeprost w odcinku lędźwiowym.','Wypychanie gryfu przed siebie.','Pomaganie sobie uginaniem kolan.']},
+ row:{n:'Wiosłowanie',root:'ankle',at:[112,196],G:196,front:['bar'],hl:['torso','ua'],A:{t:70,th:135,sh:195,ua:180,fa:180},B:{t:68,th:135,sh:195,ua:235,fa:175},
+  mus:'Najszerszy grzbietu, równoległoboczne, tylne aktony barków, biceps.',
+  steps:['Pochyl tułów do ok. 30–45° nad poziomem, kolana lekko ugięte.','Chwyć gryf nachwytem nieco szerzej niż barki.','Przyciągnij gryf do dolnej części brzucha, prowadząc łokcie w tył.','Opuść kontrolowanie do wyprostu rąk.'],
+  tips:['Na górze ściągnij łopatki.','Plecy proste przez całą serię.'],
+  errs:['Szarpanie tułowiem.','Okrągłe plecy.','Ciągnięcie gryfu do klatki samymi rękami.']},
+ curl:{n:'Uginanie ramion',root:'ankle',at:[112,200],G:200,front:['bar'],hl:['ua','fa'],A:{t:0,th:180,sh:180,ua:178,fa:178},B:{t:-2,th:180,sh:180,ua:172,fa:20},
+  mus:'Biceps, mięsień ramienny, przedramiona.',
+  steps:['Stań prosto, łokcie przy tułowiu.','Ugnij ręce, unosząc ciężar w stronę barków.','Na górze na chwilę napnij biceps.','Opuszczaj powoli do pełnego wyprostu.'],
+  tips:['Łokcie zostają w miejscu.','Nadgarstki proste.'],
+  errs:['Bujanie tułowiem.','Wysuwanie łokci do przodu.','Niepełny zakres ruchu.']},
+ pulldown:{n:'Ściąganie drążka',root:'hip',at:[118,148],G:204,back:['seat','cable'],front:['handle'],hl:['ua','torso'],A:{t:-12,th:90,sh:180,ua:8,fa:4},B:{t:-16,th:90,sh:180,ua:165,fa:345},
+  mus:'Najszerszy grzbietu, obły większy, biceps, tylne aktony barków.',
+  steps:['Usiądź, zablokuj uda pod wałkami, chwyć drążek szerzej niż barki.','Lekko odchyl się, klatka do góry.','Ściągnij drążek do górnej części klatki, łokcie w dół i w tył.','Wypuszczaj powoli do wyprostu rąk.'],
+  tips:['Zacznij ruch od ściągnięcia łopatek w dół.','Nie ściągaj drążka za kark.'],
+  errs:['Bujanie tułowiem.','Za mały zakres ruchu.','Ciągnięcie głównie rękami.']},
+ legext:{n:'Prostowanie nóg',root:'hip',at:[100,142],G:204,back:['seat'],front:['pad'],hl:['thigh'],A:{t:-8,th:90,sh:180,ua:175,fa:140},B:{t:-8,th:90,sh:98,ua:175,fa:140},
+  mus:'Mięsień czworogłowy uda.',
+  steps:['Ustaw oparcie tak, by kolana były na osi maszyny, wałek nad kostkami.','Trzymaj uchwyty, plecy przy oparciu.','Wyprostuj nogi do końca i na chwilę zatrzymaj.','Opuszczaj powoli, bez uderzania ciężarem.'],
+  tips:['Tempo kontrolowane w obie strony.'],
+  errs:['Szarpanie ciężaru.','Odrywanie pośladków od siedziska.']},
+ pullup:{n:'Podciąganie',root:'hand',at:[124,22],G:0,back:['pullbar'],hl:['ua','torso'],A:{t:0,th:178,sh:192,ua:0,fa:2},B:{t:-5,th:175,sh:195,ua:165,fa:5},
+  mus:'Najszerszy grzbietu, biceps, mięśnie obręczy barkowej, brzuch.',
+  steps:['Chwyć drążek nachwytem nieco szerzej niż barki, zawiśnij na prostych rękach.','Ściągnij łopatki w dół.','Podciągnij się, aż broda znajdzie się nad drążkiem.','Opuść się powoli do pełnego zwisu.'],
+  tips:['Nogi razem, bez bujania.','Za trudno? Użyj gumy albo maszyny ze wspomaganiem.'],
+  errs:['Półpowtórzenia.','Bujanie i wyrzucanie nóg.','Wyciąganie samej głowy zamiast całego ciała.']},
+ dips:{n:'Pompki na poręczach',root:'hand',at:[120,122],G:0,back:['dipbars'],hl:['ua'],A:{t:8,th:178,sh:212,ua:180,fa:180},B:{t:28,th:170,sh:215,ua:255,fa:175},
+  mus:'Triceps, dolna część klatki, przednie aktony barków.',
+  steps:['Podpór na poręczach, ręce proste, barki w dół.','Lekko pochyl tułów do przodu.','Opuszczaj się, aż ramiona będą mniej więcej równoległe do podłogi.','Wypchnij się do pełnego wyprostu.'],
+  tips:['Łokcie prowadź w tył, blisko ciała.','Bardziej pionowy tułów = więcej pracy tricepsa.'],
+  errs:['Schodzenie za nisko, gdy bolą barki.','Unoszenie barków do uszu.','Bujanie nogami.']},
+ plank:{n:'Deska',root:'hip',at:[132,177],G:200,hl:['torso'],dur:5200,A:{t:-82,th:95,sh:92,ua:180,fa:-90},B:{t:-80,th:95,sh:92,ua:180,fa:-90},
+  mus:'Mięśnie brzucha, głębokie mięśnie tułowia, pośladki.',
+  steps:['Oprzyj przedramiona pod barkami, nogi wyprostowane.','Napnij brzuch i pośladki – ciało w jednej linii od głowy do pięt.','Oddychaj spokojnie i utrzymaj pozycję.','Zakończ, gdy biodra zaczynają opadać.'],
+  tips:['Wzrok w podłogę, szyja neutralnie.'],
+  errs:['Opadające biodra.','Biodra uniesione za wysoko.','Wstrzymywanie oddechu.']}
+};
+const DEFANIM={e1:'squat',e2:'bench',e3:'deadlift',e4:'ohp',e5:'row',e6:'curl',e7:'incline',e8:'curl',e9:'pulldown',e10:'legext',e11:'pullup',e12:'dips'};
+const exAnim=ex=>ex&&(ex.anim||DEFANIM[ex.id])||null;
+function techJoints(T,P){const r=T.root,at=T.at;let ank,kn,hip,sh,el,hd;
+ if(r==='ankle'){ank=at;kn=pSub(ank,P.sh,SEG.shin);hip=pSub(kn,P.th,SEG.thigh);sh=pAdd(hip,P.t,SEG.torso);el=pAdd(sh,P.ua,SEG.ua);hd=pAdd(el,P.fa,SEG.fa)}
+ else if(r==='hip'){hip=at;kn=pAdd(hip,P.th,SEG.thigh);ank=pAdd(kn,P.sh,SEG.shin);sh=pAdd(hip,P.t,SEG.torso);el=pAdd(sh,P.ua,SEG.ua);hd=pAdd(el,P.fa,SEG.fa)}
+ else{hd=at;el=pSub(hd,P.fa,SEG.fa);sh=pSub(el,P.ua,SEG.ua);hip=pSub(sh,P.t,SEG.torso);kn=pAdd(hip,P.th,SEG.thigh);ank=pAdd(kn,P.sh,SEG.shin)}
+ return{ank,kn,hip,sh,el,hd,head:pAdd(sh,P.t,15),toe:r==='ankle'?[ank[0]+12,ank[1]]:pAdd(ank,P.sh-90,11)}}
+function techSVG(T,u,ex){const P={};for(const k in T.A)P[k]=T.A[k]+(T.B[k]-T.A[k])*u;const J=techJoints(T,P),hl=T.hl||[];
+ const c=k=>hl.includes(k)?'#c6f432':'#d5dae0',cf=k=>hl.includes(k)?'#6f8a1a':'#5d646d',f=p=>[p[0]-6,p[1]];
+ const L=(a,b,w,col)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const plate=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="17" fill="#2d6cdf" stroke="#0b0c0f" stroke-width="1.5"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#c3cad2"/>`;
+ const PR={
+  barBack:()=>plate(pAdd(pAdd(J.sh,P.t-90,11),P.t+180,1)),
+  bar:()=>ex&&ex.type==='dumbbell'?PR.db():plate(J.hd),
+  db:()=>`<rect x="${(J.hd[0]-11).toFixed(1)}" y="${(J.hd[1]-6).toFixed(1)}" width="22" height="12" rx="4" fill="#3b3d45" stroke="#0b0c0f"/><rect x="${(J.hd[0]-3).toFixed(1)}" y="${(J.hd[1]-3).toFixed(1)}" width="6" height="6" fill="#c3cad2"/>`,
+  benchFlat:()=>`<rect x="${T.at[0]-60}" y="${T.at[1]+8}" width="96" height="8" rx="3" fill="#3b3f46"/>${L([T.at[0]-50,T.at[1]+16],[T.at[0]-50,T.G],5,'#2b2f36')}${L([T.at[0]+26,T.at[1]+16],[T.at[0]+26,T.G],5,'#2b2f36')}`,
+  benchIncline:()=>{const b0=[T.at[0]-4,T.at[1]+9];return L(b0,pAdd(b0,-50,66),9,'#3b3f46')+`<rect x="${T.at[0]-12}" y="${T.at[1]+7}" width="36" height="8" rx="3" fill="#3b3f46"/>`+L([T.at[0],T.at[1]+15],[T.at[0],T.G],5,'#2b2f36')},
+  seat:()=>`<rect x="${T.at[0]-16}" y="${T.at[1]+7}" width="38" height="8" rx="3" fill="#3b3f46"/>${L([T.at[0]-14,T.at[1]+7],[T.at[0]-20,T.at[1]-48],7,'#3b3f46')}${L([T.at[0]+2,T.at[1]+15],[T.at[0]+2,T.G],5,'#2b2f36')}`,
+  cable:()=>`<circle cx="${J.hd[0].toFixed(1)}" cy="-18" r="6" fill="#5d646d"/>${L([J.hd[0],-18],J.hd,1.6,'#8b93a1')}`,
+  handle:()=>L([J.hd[0]-13,J.hd[1]],[J.hd[0]+13,J.hd[1]],4,'#a9b1bb'),
+  pad:()=>`<circle cx="${J.ank[0].toFixed(1)}" cy="${(J.ank[1]-1).toFixed(1)}" r="7" fill="#3b3f46" stroke="#0b0c0f"/>`,
+  pullbar:()=>L([50,T.at[1]],[200,T.at[1]],5,'#a9b1bb'),
+  dipbars:()=>L([T.at[0]-40,T.at[1]+3],[T.at[0]+40,T.at[1]+3],6,'#a9b1bb')+L([T.at[0]-36,T.at[1]+3],[T.at[0]-36,214],4,'#3b3f46')+L([T.at[0]+36,T.at[1]+3],[T.at[0]+36,214],4,'#3b3f46')};
+ let s=T.G?L([10,T.G+4],[230,T.G+4],2,'#2a2f3a'):'';
+ (T.back||[]).forEach(k=>s+=PR[k]());
+ s+=L(f(J.hip),f(J.kn),10,cf('thigh'))+L(f(J.kn),f(J.ank),8,cf('shin'))+L(f(J.ank),f(J.toe),5,'#5d646d')+L(f(J.sh),f(J.el),7,cf('ua'))+L(f(J.el),f(J.hd),6,cf('fa'));
+ s+=L(J.hip,J.sh,14,c('torso'))+`<circle cx="${J.head[0].toFixed(1)}" cy="${J.head[1].toFixed(1)}" r="9.5" fill="#d5dae0"/>`;
+ s+=L(J.hip,J.kn,11,c('thigh'))+L(J.kn,J.ank,9,c('shin'))+L(J.ank,J.toe,6,'#d5dae0');
+ (T.front||[]).forEach(k=>s+=PR[k]());
+ s+=L(J.sh,J.el,8,c('ua'))+L(J.el,J.hd,7,c('fa'))+`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="4.5" fill="#d5dae0"/>`;
+ return s}
+let techRAF=null;
+function openTech(ex){if(!ex)return;const k=exAnim(ex),T=TECH[k];
+ if(!T){modal(`<h3>${esc(ex.name)}</h3><p class="muted">To ćwiczenie nie ma jeszcze animacji techniki. W edycji ćwiczenia wybierz „Wzorzec ruchu”, a pokażę podobny ruch.</p>${ex.note?`<div class="snote">📝 ${esc(ex.note)}</div>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="close">Zamknij</button>${S.exercises.find(e=>e.id===ex.id)?`<button class="primary" data-act="techPick" data-id="${ex.id}">Wybierz wzorzec</button>`:''}</div>`);return}
+ ui.techPause=false;ui.techSpeed=1;
+ modal(`<div class="row"><h3 class="grow" style="margin:0">${esc(ex.name)}</h3>${k!==DEFANIM[ex.id]?`<span class="tag">wzorzec: ${T.n}</span>`:''}</div>
+ <div class="techstage"><svg viewBox="0 -30 240 250" class="techsvg" role="img" aria-label="Animacja techniki: ${esc(T.n)}"><g id="techG">${techSVG(T,0,ex)}</g></svg>
+ <div class="techctl"><span class="techleg"><i></i>pracujące mięśnie</span><span class="grow"></span><button class="chip" data-act="techPause">⏸ Pauza</button><button class="chip" data-act="techSlow">🐢 Wolniej</button></div></div>
+ <div class="lbl">Mięśnie</div><div class="small">${T.mus}</div>
+ <div class="lbl">Jak wykonać</div><ol class="tlist">${T.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+ <div class="lbl">Wskazówki</div><ul class="tlist ok">${T.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="lbl">Częste błędy</div><ul class="tlist bad">${T.errs.map(x=>`<li>${x}</li>`).join('')}</ul>
+ ${ex.note?`<div class="snote">📝 Twoja notatka: ${esc(ex.note)}</div>`:''}
+ <div class="small muted" style="margin-top:12px">Wskazówki są ogólne. Przy bólu albo kontuzji skonsultuj technikę z trenerem lub fizjoterapeutą.</div>
+ <button class="btn wide" style="margin-top:12px" data-act="close">Zamknij</button>`);
+ cancelAnimationFrame(techRAF);let ph=0,last=performance.now();
+ const loop=now=>{const g=$('#techG');if(!g){techRAF=null;return}const dt=now-last;last=now;
+  if(!ui.techPause){ph=(ph+dt*ui.techSpeed/(T.dur||3200))%1;g.innerHTML=techSVG(T,(1-Math.cos(ph*2*Math.PI))/2,ex)}techRAF=requestAnimationFrame(loop)};
+ techRAF=requestAnimationFrame(loop)}
+
 /* ---------- render ---------- */
 const TABS=[['train','Trening'],['plans','Plany'],['ex','Ćwiczenia'],['prog','Postępy'],['gear','Sprzęt']];
 function render(){
@@ -1045,6 +1168,12 @@ const ACT={
  instHide:()=>{try{localStorage.setItem('inst_hide','1')}catch(e){}render()},
  iaStay:()=>{sessionStorage.setItem('ia_stay','1');const o=$('#inapp');if(o)o.remove()},
  iaCopy:()=>{navigator.clipboard.writeText(APP_URL).then(()=>toast('Skopiowano link – wklej go w przeglądarce'),()=>toast(APP_URL))},
+ tech:d=>openTech(getEx(d.id)),
+ techPause:()=>{ui.techPause=!ui.techPause;const b=$('[data-act=techPause]');if(b)b.textContent=ui.techPause?'▶ Wznów':'⏸ Pauza'},
+ techSlow:()=>{ui.techSpeed=ui.techSpeed===1?0.45:1;const b=$('[data-act=techSlow]');if(b)b.textContent=ui.techSpeed===1?'🐢 Wolniej':'🐇 Normalnie'},
+ techPick:d=>{closeModal();ui.tab='ex';ui.exModal=false;ui.exEdit=Object.assign({step:5,max:100,mode:'fixed'},clone(getEx(d.id)));render();window.scrollTo(0,0)},
+ exAnimSet:d=>{if(d.v)ui.exEdit.anim=d.v;else delete ui.exEdit.anim;rEx()},
+ exAnimPrev:()=>openTech(ui.exEdit),
  close:()=>{if(ui.edit)ui.edit=null;closeModal()},
  home:()=>{closeModal();ui.edit=null;ui.plan=null;ui.exEdit=null;ui.exModal=false;ui.tab='train';ui.pt=null;render();window.scrollTo({top:0,behavior:'smooth'})},
  schedDay:d=>renderSchedPick(+d.v),
