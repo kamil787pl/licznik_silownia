@@ -263,8 +263,11 @@ body.acting.resting main{padding-bottom:calc(var(--abh,150px) + var(--navh,62px)
 .instb{display:flex;align-items:center;gap:10px;background:linear-gradient(140deg,#232912,#181b22);border:1px solid #3c4a12;border-radius:14px;padding:12px;margin:0 0 12px}.instb b{font-size:15px}.instb .primary{padding:9px 14px;flex:none}.shr{display:inline-block;border:1.5px solid var(--acc);border-radius:5px;padding:0 4px;font-size:12px;color:var(--acc)}
 .techbtn{margin-left:auto;align-self:flex-start;flex:none;padding:6px 10px;border-radius:10px;border:1px solid #3c4a12;background:#1c2112;color:var(--acc);font-weight:700;font-size:13px}.techbtn.sm{padding:4px 9px;margin-right:6px}
 .techstage{background:radial-gradient(circle at 50% 40%,#252b35,#14171d 72%);border:1px solid var(--line);border-radius:16px;padding:8px 8px 10px;margin:12px 0 4px}.techsvg{width:100%;max-height:300px;display:block}
-.techctl{display:flex;align-items:center;gap:6px;margin-top:4px}.techleg{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.techleg i{width:12px;height:12px;border-radius:50%;background:#d9442f;display:inline-block}
+.techctl{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}.techleg{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.techleg i{width:12px;height:12px;border-radius:50%;background:#d9442f;display:inline-block}
 .tlist{margin:4px 0 0;padding-left:22px;font-size:14px;line-height:1.5}.tlist li{margin:4px 0}.tlist.ok li::marker{content:'✓  ';color:var(--acc)}.tlist.bad li::marker{content:'✕  ';color:var(--red)}
+.techph{text-align:center;font-size:13px;font-weight:700;color:var(--mut);margin:2px 0 6px;min-height:18px;transition:color .2s}.techph.con{color:#e4572e}.techph.ecc{color:#7fb8ff}
+.techleg i.cue{width:14px;height:0;border-radius:0;border-top:2px dashed #f2c200;background:none;margin-left:6px}
+.focus{display:flex;flex-direction:column;gap:8px}.focus>div{background:var(--card2);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.45}.focus b{display:block;font-size:13px;margin-bottom:2px}.focus .rec{background:#1c2112;border:1px solid #3c4a12;color:var(--mut)}.focus .rec b{display:inline;color:var(--acc)}
 .inline{width:90px}
 textarea{min-height:90px;font-size:12px}
 </style>
@@ -1118,7 +1121,7 @@ function techSVG(T,u,ex){const P={};for(const k in T.A)P[k]=T.A[k]+(T.B[k]-T.A[k
  let s=T.G?`<ellipse cx="${((J.ank[0]+J.hip[0])/2).toFixed(1)}" cy="${T.G+4}" rx="58" ry="4" fill="#000" opacity=".35"/>${L([12,T.G+4],[228,T.G+4],1.5,'#2a2f3a')}`:'';
  (T.back||[]).forEach(k=>s+=PR[k]());
  // strona dalsza (ciemniejsza)
- s+=limb(f(J.hip),f(J.kn),15,11,BODY.far)+limb(f(J.kn),f(J.ank),11,7,BODY.far)+limb(f(J.ank),f(J.toe),7,5,BODY.far)+limb(f(J.sh),f(J.el),10,8,BODY.far)+limb(f(J.el),f(J.hd),8,6,BODY.far);
+ s+=limb(f(J.hip),f(J.kn),15,11,BODY.far)+limb(f(J.hip),pAdd(f(J.hip),P.th,SEG.thigh*.5),17,14,'#3b414a')+limb(f(J.kn),f(J.ank),11,7,BODY.far)+limb(f(J.ank),f(J.toe),8,6,'#24282e')+limb(f(J.sh),f(J.el),10,8,BODY.far)+limb(f(J.el),f(J.hd),8,6,BODY.far);
  // tułów, szyja, głowa
  s+=torso(J.hip,J.sh,BODY.near)+limb(J.sh,neckTop,8,7,BODY.near)+`<ellipse cx="${headC[0].toFixed(1)}" cy="${headC[1].toFixed(1)}" rx="8.5" ry="10" transform="rotate(${P.t.toFixed(1)} ${q(headC)})" fill="${BODY.near}"/>`;
  if(H('chest'))s+=belly(J.hip,J.sh,.62,.9,9,6,BODY.mus);
@@ -1127,10 +1130,10 @@ function techSVG(T,u,ex){const P={};for(const k in T.A)P[k]=T.A[k]+(T.B[k]-T.A[k
  if(H('erectors'))s+=belly(J.hip,J.sh,.08,.6,-9,4,BODY.mus);
  if(H('glutes'))s+=`<circle cx="${pAdd(J.hip,P.t-90,7)[0].toFixed(1)}" cy="${pAdd(J.hip,P.t-90,7)[1].toFixed(1)}" r="9" fill="${BODY.mus}" opacity=".92"/>`;
  // noga bliższa
- s+=limb(J.hip,J.kn,16,11,BODY.near);
+ s+=limb(J.hip,J.kn,16,11,BODY.near)+limb(J.hip,pAdd(J.hip,P.th,SEG.thigh*.5),18,15,'#4b525c')+`<circle cx="${J.hip[0].toFixed(1)}" cy="${J.hip[1].toFixed(1)}" r="10.5" fill="#4b525c"/>`;
  if(H('quads'))s+=belly(J.hip,J.kn,.12,.88,4,5.5,BODY.mus,1);
  if(H('hams'))s+=belly(J.hip,J.kn,.12,.85,-4,5,BODY.mus,1);
- s+=limb(J.kn,J.ank,11,7,BODY.near)+limb(J.ank,J.toe,7,5,BODY.near);
+ s+=limb(J.kn,J.ank,11,7,BODY.near)+limb(J.ank,J.toe,8.5,6,'#30353d')+limb(J.ank,J.toe,2,2,'#e8ebef');
  (T.front||[]).forEach(k=>s+=PR[k]());
  // ręka bliższa
  s+=limb(J.sh,J.el,11,8,BODY.near);
@@ -1139,16 +1142,51 @@ function techSVG(T,u,ex){const P={};for(const k in T.A)P[k]=T.A[k]+(T.B[k]-T.A[k
  if(H('triceps'))s+=belly(J.sh,J.el,.15,.85,-2.6,3.6,BODY.mus,1);
  s+=limb(J.el,J.hd,8,6,BODY.near);
  if(H('forearms'))s+=belly(J.el,J.hd,.1,.75,0,3.2,BODY.mus,1);
- s+=`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="4.3" fill="${BODY.near}"/>`;
+ s+=`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="4.8" fill="${BODY.near}" stroke="#9aa2ab" stroke-width=".8"/>`+techCues(T,J,P,u);
  return s}
+const FOCUS={
+ squat:{ecc:'AB',cues:['midfoot','spine','depth'],set:'Stopy na szerokość barków, palce 15–30° na zewnątrz. Gryf stabilnie na plecach, łopatki ściągnięte, łokcie pod gryfem.',move:'Biodra i kolana zginają się jednocześnie. Kolana podążają nad palcami. Gryf cały czas nad środkiem stopy.',breath:'Wdech i napięcie brzucha przed zejściem, wydech po minięciu najtrudniejszego punktu. W dół ok. 2 s, w górę dynamicznie.',safe:'Ćwicz w klatce z asekuracją ustawioną tuż pod najniższym punktem ruchu.',rec:'3–5 serii × 5–10 powtórzeń'},
+ deadlift:{ecc:'BA',cues:['midfoot','spine'],set:'Gryf nad środkiem stopy, chwyt tuż poza kolanami. Biodra wyżej niż kolana, niżej niż barki.',move:'Najpierw „napnij” gryf, potem podnoś. Gryf sunie po piszczelach i udach, biodra i barki unoszą się razem.',breath:'Głęboki wdech i napięcie brzucha przed każdym powtórzeniem, wydech na górze albo po odłożeniu.',safe:'Odkładaj gryf kontrolowanie. Przy bólu dolnego odcinka pleców przerwij serię.',rec:'3–5 serii × 3–6 powtórzeń'},
+ bench:{ecc:'AB',cues:['touch','forearm'],set:'Łopatki ściągnięte i opuszczone, stopy wbite w podłogę, oczy pod gryfem.',move:'Gryf schodzi lekko ukośnie do dolnej części klatki i wraca nad barki. Na dole przedramiona pionowo.',breath:'Wdech przy opuszczaniu, krótka pauza na klatce, wydech przy wypychaniu.',safe:'Ciężkie serie tylko z asekuracją. Kciuk zawsze dookoła gryfu.',rec:'3–5 serii × 5–10 powtórzeń'},
+ incline:{ecc:'AB',cues:['forearm'],set:'Ławka 30–45°, hantle przy barkach, łopatki ściągnięte, stopy na podłodze.',move:'Wypychaj hantle nad górną część klatki; na dole łokcie lekko poniżej linii barków.',breath:'Wdech w dół, wydech przy wypychaniu.',safe:'Ciężkie hantle podnoś i odkładaj z ud, nie rzucaj ich na boki.',rec:'3–4 serie × 8–12 powtórzeń'},
+ ohp:{ecc:'BA',cues:['midfoot','ribs'],set:'Gryf na przednich barkach, przedramiona pionowo, stopy na szerokość bioder.',move:'Gryf w linii prostej w górę; po minięciu czoła wsuń głowę pod gryf. Na górze barki wypchnięte do sufitu.',breath:'Wdech na dole i napięcie brzucha, wydech na górze.',safe:'Nie odchylaj się – ból lędźwi to znak, że ciężar jest za duży.',rec:'3–4 serie × 5–8 powtórzeń'},
+ row:{ecc:'BA',cues:['spine','elbowsBack'],set:'Tułów pochylony ok. 30–45° nad poziomem, kolana lekko ugięte, plecy neutralnie.',move:'Ciągnij łokciami, nie dłońmi. Gryf do dolnej części brzucha, tułów się nie unosi.',breath:'Wydech przy przyciąganiu, wdech przy opuszczaniu.',safe:'Jeśli plecy się zaokrąglają – zmniejsz ciężar.',rec:'3–4 serie × 8–12 powtórzeń'},
+ curl:{ecc:'BA',cues:['elbow'],set:'Stań prosto, łokcie przy tułowiu, nadgarstki neutralnie.',move:'Ruch tylko w łokciu; łokcie nie wędrują do przodu.',breath:'Wydech w górę, wdech w dół. Opuszczaj ok. 2–3 s.',safe:'Bez bujania tułowiem – chronisz dolny odcinek pleców.',rec:'3 serie × 10–15 powtórzeń'},
+ pulldown:{ecc:'BA',cues:['toChest'],set:'Uda zablokowane pod wałkami, chwyt szerzej niż barki, lekkie odchylenie tułowia.',move:'Zacznij od ściągnięcia łopatek w dół, potem łokcie w dół i w tył. Drążek do górnej części klatki.',breath:'Wydech przy ściąganiu, wdech przy wypuszczaniu.',safe:'Nigdy za kark – to obciąża stawy barkowe.',rec:'3–4 serie × 8–12 powtórzeń'},
+ legext:{ecc:'BA',cues:['knee'],set:'Oś kolana na osi maszyny, wałek tuż nad kostkami, plecy przy oparciu.',move:'Pełny wyprost z krótkim napięciem, opuszczanie kontrolowane.',breath:'Wydech przy prostowaniu, wdech przy opuszczaniu.',safe:'Przy bólu kolana zmniejsz zakres albo ciężar.',rec:'3 serie × 12–15 powtórzeń'},
+ pullup:{ecc:'BA',cues:['chin'],set:'Nachwyt nieco szerzej niż barki, pełny zwis na prostych rękach.',move:'Najpierw łopatki w dół, potem łokcie do żeber. Broda nad drążek.',breath:'Wydech w górę, wdech w dół.',safe:'Schodź kontrolowanie – zeskakiwanie z góry obciąża barki i łokcie.',rec:'3–4 serie × tyle, ile zrobisz poprawnie'},
+ dips:{ecc:'AB',cues:['parallel'],set:'Podpór na prostych rękach, barki w dół i do tyłu.',move:'Łokcie w tył, tułów lekko pochylony; schodź do ramion równolegle do podłogi.',breath:'Wdech w dół, wydech przy wypychaniu.',safe:'Ból z przodu barku = za głęboko; skróć zakres.',rec:'3 serie × 6–12 powtórzeń'},
+ plank:{ecc:null,cues:['line'],set:'Łokcie pod barkami, stopy razem albo na szerokość bioder.',move:'Brzuch i pośladki napięte, miednica lekko podwinięta – ciało w jednej linii.',breath:'Oddychaj spokojnie przeponą, nie wstrzymuj powietrza.',safe:'Kończ serię, gdy tracisz linię ciała – liczy się jakość, nie czas.',rec:'3 serie × 20–60 s'}};
+Object.keys(TECH).forEach(k=>Object.assign(TECH[k],FOCUS[k]||{}));
+// wskazówki rysowane na animacji (bursztynowe linie przerywane + krótki podpis)
+function techCues(T,J,P,u){if(ui.techCues===false||!T.cues)return'';const A='#f2c200',D='stroke-dasharray="4 4"';let s='';
+ const ln=(a,b)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${A}" stroke-width="1.4" ${D} opacity=".85"/>`;
+ const tx=(p,t,anc='start')=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" fill="${A}" font-size="9.5" font-weight="700" font-family="Inter,sans-serif" text-anchor="${anc}" stroke="#12151b" stroke-width="3" paint-order="stroke">${t}</text>`;
+ const rg=(p,r)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="none" stroke="${A}" stroke-width="1.4" ${D}/>`;
+ T.cues.forEach(c=>{
+  if(c==='midfoot'){const x=T.at[0]+5;s+=ln([x,(T.G||200)],[x,-8])+tx([120,-16],'tor gryfu nad środkiem stopy','middle')}
+  if(c==='spine'){const a=pAdd(J.hip,P.t-90,16),b=pAdd(J.sh,P.t-90,16);s+=ln(a,b)+tx(pAdd(b,P.t-90,4),'plecy proste','end')}
+  if(c==='depth'&&u>.72){s+=ln([J.hip[0]-22,J.kn[1]],[J.kn[0]+18,J.kn[1]])+tx([J.kn[0]+20,J.kn[1]+3],'biodra ≥ kolana')}
+  if(c==='touch'&&u>.75){const p=pAdd(J.sh,P.t+180,14);s+=rg([p[0],p[1]-8],7)+tx([p[0],p[1]-20],'dolna część klatki','middle')}
+  if(c==='forearm'&&u>.6){s+=ln([J.el[0],J.el[1]+6],[J.el[0],J.el[1]-42])+tx([J.el[0]+6,J.el[1]-34],'przedramię pionowo')}
+  if(c==='ribs'){s+=tx([J.sh[0]+16,J.sh[1]+34],'żebra w dół,')+tx([J.sh[0]+16,J.sh[1]+45],'bez odchylania')}
+  if(c==='elbowsBack'&&u>.55){s+=rg(J.el,8)+tx([J.el[0]-10,J.el[1]+20],'łokcie w tył','middle')}
+  if(c==='elbow'){s+=rg(J.el,8)+tx([J.el[0]+12,J.el[1]+4],'łokieć nieruchomo')}
+  if(c==='toChest'&&u>.7){s+=rg(J.hd,9)+tx([J.hd[0]+14,J.hd[1]+3],'drążek do klatki')}
+  if(c==='knee'){s+=rg(J.kn,8)+tx([J.kn[0],J.kn[1]+22],'kolano na osi maszyny','middle')}
+  if(c==='chin'&&u>.7){s+=ln([60,T.at[1]-3],[190,T.at[1]-3])+tx([150,T.at[1]-9],'broda nad drążkiem')}
+  if(c==='parallel'&&u>.7){s+=ln(pAdd(J.sh,P.ua,-14),pAdd(J.el,P.ua,14))+tx([J.el[0]-40,J.el[1]+22],'ramię ≈ równolegle')}
+  if(c==='line'){const h=pAdd(J.sh,P.t,26);s+=ln([J.ank[0]-6,J.ank[1]-6],h)+tx([(J.ank[0]+h[0])/2,h[1]-16],'jedna linia: głowa–biodra–pięty','middle')}
+ });return s}
+
 let techRAF=null;
 function openTech(ex){if(!ex)return;const k=exAnim(ex),T=TECH[k];
  if(!T){modal(`<h3>${esc(ex.name)}</h3><p class="muted">To ćwiczenie nie ma jeszcze animacji techniki. W edycji ćwiczenia wybierz „Wzorzec ruchu”, a pokażę podobny ruch.</p>${ex.note?`<div class="snote">📝 ${esc(ex.note)}</div>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="close">Zamknij</button>${S.exercises.find(e=>e.id===ex.id)?`<button class="primary" data-act="techPick" data-id="${ex.id}">Wybierz wzorzec</button>`:''}</div>`);return}
  ui.techPause=false;ui.techSpeed=1;
  modal(`<div class="row"><h3 class="grow" style="margin:0">${esc(ex.name)}</h3>${k!==DEFANIM[ex.id]?`<span class="tag">wzorzec: ${T.n}</span>`:''}</div>
  <div class="techstage"><svg viewBox="0 -30 240 250" class="techsvg" role="img" aria-label="Animacja techniki: ${esc(T.n)}"><g id="techG">${techSVG(T,0,ex)}</g></svg>
- <div class="techctl"><span class="techleg"><i></i>pracujące mięśnie</span><span class="grow"></span><button class="chip" data-act="techPause">⏸ Pauza</button><button class="chip" data-act="techSlow">🐢 Wolniej</button></div></div>
- <div class="lbl">Mięśnie</div><div class="small">${T.mus}</div>
+ <div class="techph" id="techPh">&nbsp;</div><div class="techctl"><span class="techleg"><i></i>mięśnie <i class="cue"></i>wskazówki</span><span class="grow"></span><button class="chip" data-act="techCues">${ui.techCues===false?'Wskazówki: wył.':'Wskazówki: wł.'}</button><button class="chip" data-act="techPause">⏸</button><button class="chip" data-act="techSlow">🐢</button></div></div>
+ <div class="lbl">Mięśnie</div><div class="small">${T.mus}</div>${T.set?`<div class="lbl">Na co zwrócić uwagę</div><div class="focus"><div><b>🎯 Ustawienie</b><span>${T.set}</span></div><div><b>↕️ Ruch</b><span>${T.move}</span></div><div><b>🫁 Oddech i tempo</b><span>${T.breath}</span></div><div><b>🛡️ Bezpieczeństwo</b><span>${T.safe}</span></div>${T.rec?`<div class="rec">Typowo: <b>${T.rec}</b></div>`:''}</div>`:''}
  <div class="lbl">Jak wykonać</div><ol class="tlist">${T.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
  <div class="lbl">Wskazówki</div><ul class="tlist ok">${T.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="lbl">Częste błędy</div><ul class="tlist bad">${T.errs.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -1157,7 +1195,7 @@ function openTech(ex){if(!ex)return;const k=exAnim(ex),T=TECH[k];
  <button class="btn wide" style="margin-top:12px" data-act="close">Zamknij</button>`);
  cancelAnimationFrame(techRAF);let ph=0,last=performance.now();
  const loop=now=>{const g=$('#techG');if(!g){techRAF=null;return}const dt=now-last;last=now;
-  if(!ui.techPause){ph=(ph+dt*ui.techSpeed/(T.dur||3200))%1;g.innerHTML=techSVG(T,(1-Math.cos(ph*2*Math.PI))/2,ex)}techRAF=requestAnimationFrame(loop)};
+  if(!ui.techPause){ph=(ph+dt*ui.techSpeed/(T.dur||3600))%1;const tri=ph<.5?ph*2:2-ph*2,x=Math.min(1,Math.max(0,(tri-.08)/.84)),uu=x*x*(3-2*x);g.innerHTML=techSVG(T,uu,ex);const pe=$('#techPh');if(pe){const lab=!T.ecc?'⏱ Utrzymuj pozycję · oddychaj spokojnie':(x<=0||x>=1)?'⏸ Pauza w pozycji':((ph<.5)===(T.ecc==='AB'))?'↩ Powrót · wdech · powoli':'💪 Ruch roboczy · wydech';if(pe.textContent!==lab){pe.textContent=lab;pe.className='techph '+(lab.startsWith('💪')?'con':lab.startsWith('↩')?'ecc':'')}}}techRAF=requestAnimationFrame(loop)};
  techRAF=requestAnimationFrame(loop)}
 
 /* ---------- render ---------- */
@@ -1205,8 +1243,9 @@ const ACT={
  iaStay:()=>{sessionStorage.setItem('ia_stay','1');const o=$('#inapp');if(o)o.remove()},
  iaCopy:()=>{navigator.clipboard.writeText(APP_URL).then(()=>toast('Skopiowano link – wklej go w przeglądarce'),()=>toast(APP_URL))},
  tech:d=>openTech(getEx(d.id)),
- techPause:()=>{ui.techPause=!ui.techPause;const b=$('[data-act=techPause]');if(b)b.textContent=ui.techPause?'▶ Wznów':'⏸ Pauza'},
- techSlow:()=>{ui.techSpeed=ui.techSpeed===1?0.45:1;const b=$('[data-act=techSlow]');if(b)b.textContent=ui.techSpeed===1?'🐢 Wolniej':'🐇 Normalnie'},
+ techCues:()=>{ui.techCues=ui.techCues===false;const b=$('[data-act=techCues]');if(b)b.textContent=ui.techCues===false?'Wskazówki: wył.':'Wskazówki: wł.'},
+ techPause:()=>{ui.techPause=!ui.techPause;const b=$('[data-act=techPause]');if(b)b.textContent=ui.techPause?'▶':'⏸'},
+ techSlow:()=>{ui.techSpeed=ui.techSpeed===1?0.45:1;const b=$('[data-act=techSlow]');if(b)b.textContent=ui.techSpeed===1?'🐢':'🐇'},
  techPick:d=>{closeModal();ui.tab='ex';ui.exModal=false;ui.exEdit=Object.assign({step:5,max:100,mode:'fixed'},clone(getEx(d.id)));render();window.scrollTo(0,0)},
  exAnimSet:d=>{if(d.v)ui.exEdit.anim=d.v;else delete ui.exEdit.anim;rEx()},
  exAnimPrev:()=>openTech(ui.exEdit),
