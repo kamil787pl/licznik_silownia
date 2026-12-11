@@ -266,6 +266,7 @@ body.acting.resting main{padding-bottom:calc(var(--abh,150px) + var(--navh,62px)
 .techctl{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}.techleg{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.techleg i{width:12px;height:12px;border-radius:50%;background:#d9442f;display:inline-block}
 .tlist{margin:4px 0 0;padding-left:22px;font-size:14px;line-height:1.5}.tlist li{margin:4px 0}.tlist.ok li::marker{content:'✓  ';color:var(--acc)}.tlist.bad li::marker{content:'✕  ';color:var(--red)}
 .techph{text-align:center;font-size:13px;font-weight:700;color:var(--mut);margin:2px 0 6px;min-height:18px;transition:color .2s}.techph.con{color:#e4572e}.techph.ecc{color:#7fb8ff}
+.cuelist{display:flex;flex-direction:column;gap:7px;margin:10px 2px 4px}.cuelist[hidden]{display:none}.cuelist div{display:flex;gap:9px;align-items:center;font-size:15px;font-weight:600;color:#f6d45a;line-height:1.3}.cuelist b{flex:none;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#12151b;display:grid;place-items:center;font:800 13px Inter,sans-serif}
 .techleg i.cue{width:14px;height:0;border-radius:0;border-top:2px dashed #f2c200;background:none;margin-left:6px}
 .focus{display:flex;flex-direction:column;gap:8px}.focus>div{background:var(--card2);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.45}.focus b{display:block;font-size:13px;margin-bottom:2px}.focus .rec{background:#1c2112;border:1px solid #3c4a12;color:var(--mut)}.focus .rec b{display:inline;color:var(--acc)}
 .inline{width:90px}
@@ -1206,24 +1207,26 @@ const KIN={
 Object.keys(KIN).forEach(k=>Object.assign(TECH[k],KIN[k]));
 
 // wskazówki rysowane na animacji (bursztynowe linie przerywane + krótki podpis)
+const CUEL={midfoot:'Gryf cały czas nad środkiem stopy',spine:'Plecy proste, bez zaokrąglania',depth:'Biodra co najmniej na wysokości kolan',touch:'Gryf do dolnej części klatki',forearm:'Przedramię pionowo pod ciężarem',ribs:'Żebra w dół, bez odchylania się',elbowsBack:'Łokcie prowadź w tył',elbow:'Łokieć zostaje w miejscu',toChest:'Drążek do górnej części klatki',knee:'Kolano na osi maszyny',chin:'Broda nad drążek',parallel:'Ramię mniej więcej równolegle do podłogi',line:'Jedna linia: głowa – biodra – pięty'};
+const cueList=T=>T.cues?`<div class="cuelist" id="techCueL"${ui.techCues===false?' hidden':''}>${T.cues.map((c,i)=>`<div><b>${i+1}</b>${CUEL[c]}</div>`).join('')}</div>`:'';
 function techCues(T,J,P,u){if(ui.techCues===false||!T.cues)return'';const A='#f2c200',D='stroke-dasharray="4 4"';let s='';
- const ln=(a,b)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${A}" stroke-width="1.4" ${D} opacity=".85"/>`;
- const tx=(p,t,anc='start')=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" fill="${A}" font-size="9.5" font-weight="700" font-family="Inter,sans-serif" text-anchor="${anc}" stroke="#12151b" stroke-width="3" paint-order="stroke">${t}</text>`;
- const rg=(p,r)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="none" stroke="${A}" stroke-width="1.4" ${D}/>`;
- T.cues.forEach(c=>{
-  if(c==='midfoot'){const x=T.at[0]+5;s+=ln([x,(T.G||200)],[x,-8])+tx([120,-16],'tor gryfu nad środkiem stopy','middle')}
-  if(c==='spine'){const a=pAdd(J.hip,P.t-90,16),b=pAdd(J.sh,P.t-90,16);s+=ln(a,b)+tx(pAdd(b,P.t-90,4),'plecy proste','end')}
-  if(c==='depth'&&u>.72){s+=ln([J.hip[0]-22,J.kn[1]],[J.kn[0]+18,J.kn[1]])+tx([J.kn[0]+20,J.kn[1]+3],'biodra ≥ kolana')}
-  if(c==='touch'&&u>.75){const p=pAdd(J.sh,P.t+180,14);s+=rg([p[0],p[1]-8],7)+tx([p[0],p[1]-20],'dolna część klatki','middle')}
-  if(c==='forearm'&&u>.6){s+=ln([J.el[0],J.el[1]+6],[J.el[0],J.el[1]-42])+tx([J.el[0]+6,J.el[1]-34],'przedramię pionowo')}
-  if(c==='ribs'){s+=tx([J.sh[0]+16,J.sh[1]+34],'żebra w dół,')+tx([J.sh[0]+16,J.sh[1]+45],'bez odchylania')}
-  if(c==='elbowsBack'&&u>.55){s+=rg(J.el,8)+tx([J.el[0]-10,J.el[1]+20],'łokcie w tył','middle')}
-  if(c==='elbow'){s+=rg(J.el,8)+tx([J.el[0]+12,J.el[1]+4],'łokieć nieruchomo')}
-  if(c==='toChest'&&u>.7){s+=rg(J.hd,9)+tx([J.hd[0]+14,J.hd[1]+3],'drążek do klatki')}
-  if(c==='knee'){s+=rg(J.kn,8)+tx([J.kn[0],J.kn[1]+22],'kolano na osi maszyny','middle')}
-  if(c==='chin'&&u>.7){s+=ln([60,T.at[1]-3],[190,T.at[1]-3])+tx([150,T.at[1]-9],'broda nad drążkiem')}
-  if(c==='parallel'&&u>.7){const ex=[J.el[0]-J.sh[0],J.el[1]-J.sh[1]];s+=ln([J.sh[0]-ex[0]*.4,J.sh[1]-ex[1]*.4],[J.el[0]+ex[0]*.4,J.el[1]+ex[1]*.4])+tx([J.el[0]-40,J.el[1]+22],'ramię ≈ równolegle')}
-  if(c==='line'){const h=pAdd(J.sh,P.t,26);s+=ln([J.ank[0]-6,J.ank[1]-6],h)+tx([(J.ank[0]+h[0])/2,h[1]-16],'jedna linia: głowa–biodra–pięty','middle')}
+ const ln=(a,b)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${A}" stroke-width="1.9" ${D} opacity=".9"/>`;
+ let ci=0;const tx=p=>{const x=Math.min(232,Math.max(8,p[0])),y=Math.min(212,Math.max(-22,p[1]));return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${A}" stroke="#12151b" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+3.4).toFixed(1)}" fill="#12151b" font-size="10" font-weight="800" font-family="Inter,sans-serif" text-anchor="middle">${ci}</text>`};
+ const rg=(p,r)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="none" stroke="${A}" stroke-width="1.9" ${D}/>`;
+ T.cues.forEach((c,i)=>{ci=i+1;
+  if(c==='midfoot'){const x=T.at[0]+5;s+=ln([x,(T.G||200)],[x,-8])+tx([T.at[0]+5,-14])}
+  if(c==='spine'){const a=pAdd(J.hip,P.t-90,16),b=pAdd(J.sh,P.t-90,16);s+=ln(a,b)+tx(pAdd(b,P.t-90,10))}
+  if(c==='depth'&&u>.72){s+=ln([J.hip[0]-22,J.kn[1]],[J.kn[0]+18,J.kn[1]])+tx([J.kn[0]+27,J.kn[1]])}
+  if(c==='touch'&&u>.75){const p=pAdd(J.sh,P.t+180,14);s+=rg([p[0],p[1]-8],7)+tx([p[0]-16,p[1]-8])}
+  if(c==='forearm'&&u>.6){s+=ln([J.el[0],J.el[1]+6],[J.el[0],J.el[1]-42])+tx([J.el[0]+11,J.el[1]-46])}
+  if(c==='ribs'){s+=rg([J.sh[0]+5,J.sh[1]+22],10)+tx([J.sh[0]+24,J.sh[1]+22])}
+  if(c==='elbowsBack'&&u>.55){s+=rg(J.el,8)+tx([J.el[0]-16,J.el[1]-10])}
+  if(c==='elbow'){s+=rg(J.el,8)+tx([J.el[0]-18,J.el[1]])}
+  if(c==='toChest'&&u>.7){s+=rg(J.hd,9)+tx([J.hd[0]+18,J.hd[1]-6])}
+  if(c==='knee'){s+=rg(J.kn,8)+tx([J.kn[0],J.kn[1]+20])}
+  if(c==='chin'&&u>.7){s+=ln([60,T.at[1]-3],[190,T.at[1]-3])+tx([196,T.at[1]-3])}
+  if(c==='parallel'&&u>.7){const ex=[J.el[0]-J.sh[0],J.el[1]-J.sh[1]];s+=ln([J.sh[0]-ex[0]*.4,J.sh[1]-ex[1]*.4],[J.el[0]+ex[0]*.4,J.el[1]+ex[1]*.4])+tx([J.el[0]+ex[0]*.4-10,J.el[1]+ex[1]*.4])}
+  if(c==='line'){const h=pAdd(J.sh,P.t,26);s+=ln([J.ank[0]-6,J.ank[1]-6],h)+tx([(J.ank[0]+h[0])/2,h[1]-14])}
  });return s}
 
 let techRAF=null;
@@ -1232,7 +1235,7 @@ function openTech(ex){if(!ex)return;const k=exAnim(ex),T=TECH[k];
  ui.techPause=false;ui.techSpeed=1;
  modal(`<div class="row"><h3 class="grow" style="margin:0">${esc(ex.name)}</h3>${k!==DEFANIM[ex.id]?`<span class="tag">wzorzec: ${T.n}</span>`:''}</div>
  <div class="techstage"><svg viewBox="0 -30 240 250" class="techsvg" role="img" aria-label="Animacja techniki: ${esc(T.n)}"><g id="techG">${techSVG(T,0,ex)}</g></svg>
- <div class="techph" id="techPh">&nbsp;</div><div class="techctl"><span class="techleg"><i></i>mięśnie <i class="cue"></i>wskazówki</span><span class="grow"></span><button class="chip" data-act="techCues">${ui.techCues===false?'Wskazówki: wył.':'Wskazówki: wł.'}</button><button class="chip" data-act="techPause">⏸</button><button class="chip" data-act="techSlow">🐢</button></div></div>
+ <div class="techph" id="techPh">&nbsp;</div>${cueList(T)}<div class="techctl"><span class="techleg"><i></i>mięśnie <i class="cue"></i>wskazówki</span><span class="grow"></span><button class="chip" data-act="techCues">${ui.techCues===false?'Wskazówki: wył.':'Wskazówki: wł.'}</button><button class="chip" data-act="techPause">⏸</button><button class="chip" data-act="techSlow">🐢</button></div></div>
  <div class="lbl">Mięśnie</div><div class="small">${T.mus}</div>${T.set?`<div class="lbl">Na co zwrócić uwagę</div><div class="focus"><div><b>🎯 Ustawienie</b><span>${T.set}</span></div><div><b>↕️ Ruch</b><span>${T.move}</span></div><div><b>🫁 Oddech i tempo</b><span>${T.breath}</span></div><div><b>🛡️ Bezpieczeństwo</b><span>${T.safe}</span></div>${T.rec?`<div class="rec">Typowo: <b>${T.rec}</b></div>`:''}</div>`:''}
  <div class="lbl">Jak wykonać</div><ol class="tlist">${T.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
  <div class="lbl">Wskazówki</div><ul class="tlist ok">${T.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -1290,7 +1293,7 @@ const ACT={
  iaStay:()=>{sessionStorage.setItem('ia_stay','1');const o=$('#inapp');if(o)o.remove()},
  iaCopy:()=>{navigator.clipboard.writeText(APP_URL).then(()=>toast('Skopiowano link – wklej go w przeglądarce'),()=>toast(APP_URL))},
  tech:d=>openTech(getEx(d.id)),
- techCues:()=>{ui.techCues=ui.techCues===false;const b=$('[data-act=techCues]');if(b)b.textContent=ui.techCues===false?'Wskazówki: wył.':'Wskazówki: wł.'},
+ techCues:()=>{ui.techCues=ui.techCues===false;const cl=$('#techCueL');if(cl)cl.hidden=ui.techCues===false;const b=$('[data-act=techCues]');if(b)b.textContent=ui.techCues===false?'Wskazówki: wył.':'Wskazówki: wł.'},
  techPause:()=>{ui.techPause=!ui.techPause;const b=$('[data-act=techPause]');if(b)b.textContent=ui.techPause?'▶':'⏸'},
  techSlow:()=>{ui.techSpeed=ui.techSpeed===1?0.45:1;const b=$('[data-act=techSlow]');if(b)b.textContent=ui.techSpeed===1?'🐢':'🐇'},
  techPick:d=>{closeModal();ui.tab='ex';ui.exModal=false;ui.exEdit=Object.assign({step:5,max:100,mode:'fixed'},clone(getEx(d.id)));render();window.scrollTo(0,0)},
