@@ -824,6 +824,10 @@ function renderRest(build){const el=$('#rest');document.body.classList.toggle('r
 setInterval(()=>{if(rest){if(Date.now()>=rest.end){rest=null;renderRest();beep();toast('Koniec przerwy – czas na serię! 💪')}else{if(!rest.warned&&rest.end-Date.now()<=10000){rest.warned=true;beep(1)}renderRest()}}
  if(ui.sw&&ui.sw.on){const v=$('#swv'),A=S.active;if(A&&A.entries[ui.sw.e]){const sec=ui.sw.base+Math.floor((Date.now()-ui.sw.t0)/1000),tg=A.entries[ui.sw.e].target.reps;if(v)v.textContent=mmss(sec);if(!ui.sw.hit&&sec>=tg){ui.sw.hit=true;beep(2);flash('⏱')}}}
  const el=$('#elapsed');el.textContent=S.active?mmss(Math.floor((Date.now()-S.active.start)/1000)):''},250);
+// telefon może zamknąć aplikację w tle – przerwa i stoper liczą od zegara, więc wystarczy je zapisać i odtworzyć
+function saveTimers(){try{localStorage.setItem('gym_timers',JSON.stringify({a:S.active&&S.active.id,rest,sw:ui.sw}))}catch(e){}}
+function loadTimers(){try{const t=JSON.parse(localStorage.getItem('gym_timers')||'null');if(!t||!S.active||t.a!==S.active.id||rest||ui.sw)return;if(t.rest&&t.rest.end>Date.now()-6e4){rest=t.rest;renderRest(true)}if(t.sw&&t.sw.on&&S.active.entries[t.sw.e])ui.sw=t.sw}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveTimers()});window.addEventListener('pagehide',saveTimers);
 let ftm;function flash(html,cls){const f=$('#flash');f.className='';void f.offsetWidth;f.innerHTML=`<div class="fx">${html}</div>`;f.className='on '+(cls||'');clearTimeout(ftm);ftm=setTimeout(()=>{f.className='';f.innerHTML=''},cls==='pr'?2300:950)}
 function swipeEx(dir){swStop();const A=S.active;if(!A||!A.sel)return;const i=A.sel.e+dir;if(i<0||i>=A.entries.length)return;const e=A.entries[i];const j=e.sets.findIndex(s=>!s.done);A.sel={e:i,s:j>=0?j:Math.max(0,e.sets.length-1)};ui.slide=dir;touch(1);render()}
 let tsx=null,tsy=0;
@@ -1250,7 +1254,7 @@ function openTech(ex){if(!ex)return;const k=exAnim(ex),T=TECH[k];
 
 /* ---------- render ---------- */
 const TABS=[['train','Trening'],['plans','Plany'],['ex','Ćwiczenia'],['prog','Postępy'],['gear','Sprzęt']];
-function render(){
+function render(){if(!ui.tl&&S.active){ui.tl=1;loadTimers()}
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${NAVIC[k]}${l}</button>`).join('');
  const v={sched:vSched,train:vTrain,plans:vPlans,ex:vEx,prog:vProg,gear:vGear,profile:vProfile}[ui.tab]();
  const me=$('#me');me.innerHTML=user&&PROF?`<span class="av" style="background:${safeColor(PROF.avatar_color)}">${esc(PROF.avatar_emoji||'💪')}</span>`:'<span class="av guest">?</span>';
